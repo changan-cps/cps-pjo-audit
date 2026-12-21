@@ -64,10 +64,9 @@ style(ws["A4"], BLUE, font(11, True, "FFFFFF"))
 for c in "BC": ws[f"{c}4"].fill = fill(BLUE); ws[f"{c}4"].border = BOX
 setup = [
     (5, "Number of Teams (1–30)", 10 if DEMO else 10, "0", True, "NumTeams"),
-    (6, "Default Target Distance (m)", 15.0, "0.00", True, "DefTarget"),
-    (7, "Tolerance (± m)", 0.5, "0.00", True, "Tolerance"),
-    (8, "Before Test Rounds", 5, "0", False, "BeforeRounds"),
-    (9, "After Test Rounds", 5, "0", False, "AfterRounds"),
+    (6, "Tolerance (± m)", 0.5, "0.00", True, "Tolerance"),
+    (7, "Before Test Rounds", 5, "0", False, "BeforeRounds"),
+    (8, "After Test Rounds", 5, "0", False, "AfterRounds"),
 ]
 for r, lab, v, fmt, inp, name in setup:
     ws.merge_cells(f"A{r}:B{r}"); ws[f"A{r}"] = lab
@@ -76,16 +75,17 @@ for r, lab, v, fmt, inp, name in setup:
     style(c, F_IN if inp else F_CALC, font(11, True, "0000FF" if inp else "000000"), CENTER, fmt)
     if inp: c.protection = UNLOCK
     wb.defined_names[name] = DefinedName(name, attr_text=f"{TS}!$C${r}")
+ws["C7"].comment = Comment("Fixed by activity rule: 5 rounds.", "Kaizen")
 ws["C8"].comment = Comment("Fixed by activity rule: 5 rounds.", "Kaizen")
-ws["C9"].comment = Comment("Fixed by activity rule: 5 rounds.", "Kaizen")
+ws.merge_cells("A9:C9"); ws["A9"] = "🎯 Target: แต่ละทีมกรอกเองในคอลัมน์ B"
+style(ws["A9"], F_IN, font(10, True, "C00000"), LEFT)
+for c in "BC": ws[f"{c}9"].border = BOX; ws[f"{c}9"].fill = fill(F_IN)
 
 dv = DataValidation(type="whole", operator="between", formula1="1", formula2=str(MAXT), showErrorMessage=True,
                     errorTitle="Number of Teams", error=f"Enter a whole number 1–{MAXT}")
 ws.add_data_validation(dv); dv.add("C5")
-dv = DataValidation(type="decimal", operator="between", formula1="0.1", formula2="100", showErrorMessage=True,
-                    error="Target must be 0.1–100 m"); ws.add_data_validation(dv); dv.add("C6")
 dv = DataValidation(type="decimal", operator="between", formula1="0", formula2="10", showErrorMessage=True,
-                    error="Tolerance must be 0–10 m"); ws.add_data_validation(dv); dv.add("C7")
+                    error="Tolerance must be 0–10 m"); ws.add_data_validation(dv); dv.add("C6")
 
 # Live status
 ws.merge_cells("E4:K4"); ws["E4"] = "📊 LIVE STATUS"; style(ws["E4"], BLUE, font(11, True, "FFFFFF"))
@@ -95,7 +95,7 @@ status = [
     (6, "Teams with Before data", f'=COUNT($N${R0}:$N${R1})', "0"),
     (7, "Teams with After data", f'=COUNT($AG${R0}:$AG${R1})', "0"),
     (8, "Teams Ranked", f'=COUNT($BE${R0}:$BE${R1})', "0"),
-    (9, "Pass band (default target)", '=TEXT(DefTarget-Tolerance,"0.00")&" – "&TEXT(DefTarget+Tolerance,"0.00")&" m"', "@"),
+    (9, "Teams missing Target ⚠", f'=COUNTIFS($BF${R0}:$BF${R1},1,$B${R0}:$B${R1},"")', "0"),
 ]
 for r, lab, f, fmt in status:
     ws.merge_cells(f"E{r}:I{r}"); ws[f"E{r}"] = lab; style(ws[f"E{r}"], "F2F2F2", font(10, True), LEFT)
@@ -103,6 +103,8 @@ for r, lab, f, fmt in status:
     ws.merge_cells(f"J{r}:K{r}"); ws[f"J{r}"] = f; style(ws[f"J{r}"], F_CALC, font(11, True), CENTER, fmt)
     ws[f"K{r}"].border = BOX
 
+ws.conditional_formatting.add("J9", FormulaRule(formula=["$J$9>0"], fill=fill(RED), font=Font(color="9C0006", bold=True)))
+ws.conditional_formatting.add("J9", FormulaRule(formula=["$J$9=0"], fill=fill(GREEN), font=Font(color="006100", bold=True)))
 # Legend
 ws.merge_cells("M4:U4"); ws["M4"] = "🎨 COLOR LEGEND"; style(ws["M4"], BLUE, font(11, True, "FFFFFF"))
 for c in range(14, 22): ws.cell(4, c).fill = fill(BLUE); ws.cell(4, c).border = BOX
@@ -224,7 +226,6 @@ for r in range(R0, R1 + 1):
     F = {}
     F["BF"] = f"=IF(ROW()-{R0-1}<=NumTeams,1,0)"
     F["A"] = f'=IF($BF{r}=1,"Team "&TEXT(ROW()-{R0-1},"00"),"")'
-    F["B"] = f'=IF($BF{r}=1,DefTarget,"")'
     for D, A in ((B_D, B_A), (A_D, A_A)):
         for d, a in zip(D, A):
             F[a] = f'=IF(OR($BF{r}<>1,NOT(ISNUMBER({d}{r})),N($B{r})<=0),"",MAX(0,1-ABS({d}{r}-$B{r})/$B{r}))'
@@ -303,7 +304,7 @@ def dv_add(sqref, lo, hi, title, msg):
                        showInputMessage=True, promptTitle=title, prompt=msg)
     ws.add_data_validation(v)
     for part in sqref.split(): v.add(part)
-dv_add(f"B{R0}:B{R1}", 0.1, 100, "Target Distance", "Target 0.1–100 m (default comes from Setup)")
+dv_add(f"B{R0}:B{R1}", 0.1, 100, "Target Distance", "กรอก Target ของทีมนี้ (0.1–100 m) — แต่ละทีมไม่เท่ากันได้")
 dv_add(" ".join(f"{c}{R0}:{c}{R1}" for c in B_D + A_D), 0, 100, "Distance", "Measured distance 0–100 m (decimals OK)")
 dv_add(f"AT{R0}:AT{R1}", 0, 8, "Shape", "Shape score 0–8 (decimals OK, e.g. 7.5)")
 dv_add(f"AU{R0}:AU{R1}", 0, 6, "Color", "Color score 0–6 (decimals OK, e.g. 5.5)")
@@ -426,7 +427,7 @@ d = wsD; d.sheet_view.showGridLines = False; d.sheet_view.zoomScale = 75
 from openpyxl.styles import GradientFill
 BG, BG2, PUR, RIB = "1B1F5E", "262C7A", "5B3FC4", "E03A3E"
 def grad(a, b, deg=90): return GradientFill(type="linear", degree=deg, stop=(a, b))
-LASTD = 19  # column S
+LASTD = 20  # column T
 TROWS = MAXT
 T0 = 19                      # table first data row
 TEND = T0 + TROWS - 1
@@ -434,20 +435,20 @@ CH0 = TEND + 3               # charts start row
 for ci in range(1, LASTD + 1):
     for r in range(1, CH0 + 40):
         d.cell(r, ci).fill = fill(BG)
-widths = {"A": 2, "B": 11, "C": 11, "D": 11, "E": 2, "F": 8, "G": 17, "R": 11, "S": 2}
+widths = {"A": 2, "B": 11, "C": 11, "D": 11, "E": 2, "F": 8, "G": 17, "S": 11, "T": 2}
 for ci in range(1, LASTD + 1):
     d.column_dimensions[L(ci)].width = widths.get(L(ci), 10.5)
 
 # ---- header ----
 d.merge_cells("B1:D1"); d["B1"] = "CHANGAN"; d["B1"].font = font(16, True, "FFFFFF"); d["B1"].alignment = LEFT
-d.merge_cells("H1:P1"); d["H1"] = "สรุปผลการแข่งขัน"
-d["H1"].font = font(16, True, "FFFFFF"); d["H1"].alignment = CENTER
-for ci in range(CI("H"), CI("P") + 1): d.cell(1, ci).fill = grad("C00000", RIB)
-d.merge_cells("F2:R3"); d["F2"] = "🚀 Paper Rocket Kaizen Challenge"
+d.merge_cells("I1:Q1"); d["I1"] = "สรุปผลการแข่งขัน"
+d["I1"].font = font(16, True, "FFFFFF"); d["I1"].alignment = CENTER
+for ci in range(CI("I"), CI("Q") + 1): d.cell(1, ci).fill = grad("C00000", RIB)
+d.merge_cells("F2:S3"); d["F2"] = "🚀 Paper Rocket Kaizen Challenge"
 d["F2"].font = Font(name=FONT, size=32, bold=True, color="FFD966"); d["F2"].alignment = CENTER
 for r in (2, 3):
-    for ci in range(CI("F"), CI("R") + 1): d.cell(r, ci).fill = grad("3A2C9A", BG, 90)
-d.merge_cells("F4:R4"); d["F4"] = "Plan → Do → Check → Act   |   CPS · Lean Kaizen Training"
+    for ci in range(CI("F"), CI("S") + 1): d.cell(r, ci).fill = grad("3A2C9A", BG, 90)
+d.merge_cells("F4:S4"); d["F4"] = "Plan → Do → Check → Act   |   CPS · Lean Kaizen Training"
 d["F4"].font = font(12, True, "FFFFFF", True); d["F4"].alignment = CENTER
 d.row_dimensions[1].height = 26; d.row_dimensions[2].height = 40; d.row_dimensions[3].height = 40
 d.row_dimensions[4].height = 20; d.row_dimensions[5].height = 10
@@ -460,8 +461,8 @@ def team_of(stat, col):
 SB = lambda c, k: f"Scoreboard!${c}${4+k}"
 podium = [  # (rank, cols, top row, medal, ribbon colour, score gradient, base colour)
     (2, ("G", "J"), 12, "🥈  อันดับ 2", "2E5AAC", ("FFFFFF", "BFBFBF"), "A6A6A6"),
-    (1, ("K", "N"), 10, "👑🥇  อันดับ 1", RIB, ("FFF2CC", "FFC000"), "BF9000"),
-    (3, ("O", "R"), 12, "🥉  อันดับ 3", "A0522D", ("FBE5D6", "F4B183"), "C55A11"),
+    (1, ("K", "O"), 10, "👑🥇  อันดับ 1", RIB, ("FFF2CC", "FFC000"), "BF9000"),
+    (3, ("P", "S"), 12, "🥉  อันดับ 3", "A0522D", ("FBE5D6", "F4B183"), "C55A11"),
 ]
 for rk, (a, b), top, medal, rib, sg, base in podium:
     def band(r, val, fnt, fl, fmt=None):
@@ -498,11 +499,13 @@ for rk, (a, b), top, *_ in podium:
     sz = 118 if rk == 1 else 104
     place(f"avatar_{rk}.png", a, top - 4, sz, (span - sz) // 2, 2)
 place("mascot_left.png", "F", 1, 122, 4, 2)
-place("mascot_right.png", "Q", 1, 122, colpx("Q") + colpx("R") - 126, 2)
+place("mascot_right.png", "R", 1, 122, colpx("R") + colpx("S") - 126, 2)
 
 # ---- left KPI cards ----
 cards = [
-    ("🎯 เป้าหมายระยะบิน", "=DefTarget", '0.0" เมตร"', '="Tolerance ± "&TEXT(Tolerance,"0.0")&" m"', "C00000"),
+    ("🎯 เป้าหมายระยะบิน (แต่ละทีม)",
+     f'=IF(COUNTIFS({rng("BF")},1,{rng("B")},">0")=0,"-",IF(_xlfn.MINIFS({rng("B")},{rng("BF")},1)=_xlfn.MAXIFS({rng("B")},{rng("BF")},1),TEXT(_xlfn.MINIFS({rng("B")},{rng("BF")},1),"0.0")&" เมตร",TEXT(_xlfn.MINIFS({rng("B")},{rng("BF")},1),"0.0")&" – "&TEXT(_xlfn.MAXIFS({rng("B")},{rng("BF")},1),"0.0")&" m"))',
+     "@", f'=IF(COUNTIFS({rng("BF")},1,{rng("B")},">0")=0,"Tolerance ± "&TEXT(Tolerance,"0.0")&" m","เฉลี่ย "&TEXT(AVERAGEIFS({rng("B")},{rng("BF")},1,{rng("B")},">0"),"0.0")&" m · Tolerance ± "&TEXT(Tolerance,"0.0")&" m")', "C00000"),
     ("✈ ระยะเฉลี่ยที่ดีที่สุด (หลังปรับปรุง)",
      f'=IF(COUNT({rng("BL")})=0,"-",INDEX({rng("AF")},MATCH(MIN({rng("BL")}),{rng("BL")},0)))', '0.0" เมตร"',
      team_of("MIN", "BL"), "C00000"),
@@ -529,10 +532,10 @@ for lab, f, fmt, sub, vc in cards:
     r += 4
 
 # ---- ranking table ----
-TH = ["อันดับ", "Team", "ระยะเฉลี่ย\n(ก่อนปรับปรุง)", "ระยะเฉลี่ย\n(หลังปรับปรุง)", "ผลปรับปรุง\n(Accuracy)",
+TH = ["อันดับ", "Team", "เป้าหมาย\n(m)", "ระยะเฉลี่ย\n(ก่อนปรับปรุง)", "ระยะเฉลี่ย\n(หลังปรับปรุง)", "ผลปรับปรุง\n(Accuracy)",
       "ความแม่นยำ\n/30", "ความสม่ำเสมอ\n/20", "ปรับปรุง Acc.\n/15", "ลดการแกว่ง\n/15",
       "รูปทรง\n/8", "สีสัน\n/6", "ลวดลาย\n/6", "ผลรวม\n/100"]
-TSRC = [("BE", "0"), ("A", "@"), ("M", "0.0"), ("AF", "0.0"), ("AO", '[Color10]+0.0%;[Red]-0.0%;0.0%'), ("AY", "0.0"),
+TSRC = [("BE", "0"), ("A", "@"), ("B", "0.0"), ("M", "0.0"), ("AF", "0.0"), ("AO", '[Color10]+0.0%;[Red]-0.0%;0.0%'), ("AY", "0.0"),
         ("AZ", "0.0"), ("BA", "0.0"), ("BB", "0.0"), ("AT", "0.0"), ("AU", "0.0"), ("AV", "0.0"), ("BD", "0.0")]
 for i, h in enumerate(TH):
     c = d.cell(T0 - 1, CI("F") + i, h); c.font = font(10, True, "FFFFFF"); c.alignment = CENTER
@@ -544,21 +547,21 @@ for k in range(1, TROWS + 1):
         c = d.cell(rr, CI("F") + i,
                    f'=IF(Scoreboard!$K${4+k}="","",INDEX({TS}!${col}${R0}:${col}${R1},Scoreboard!$K${4+k}))')
         c.number_format = fmt; c.alignment = CENTER
-        c.font = Font(name=FONT, size=13 if i in (0, 12) else 11, bold=i in (0, 1, 4, 12))
+        c.font = Font(name=FONT, size=13 if i in (0, 13) else 11, bold=i in (0, 1, 5, 13))
     d.row_dimensions[rr].height = 22
-TR = f"F{T0}:R{TEND}"
+TR = f"F{T0}:S{TEND}"
 rowb = Border(bottom=Side("thin", "D9D9D9"), left=Side("thin", "E7E6F7"), right=Side("thin", "E7E6F7"))
 def dcf(rng_, formula, bg=None, fc=None, bold=False, border=None, stop=False):
     d.conditional_formatting.add(rng_, FormulaRule(formula=[formula], fill=fill(bg) if bg else None,
         font=Font(color=fc, bold=bold) if (fc or bold) else None, border=border, stopIfTrue=stop))
-dcf(f"R{T0}:R{TEND}", f"$F{T0}=1", RIB, "FFFFFF", True, rowb, True)
-dcf(f"R{T0}:R{TEND}", f"$F{T0}=2", "4B32B0", "FFFFFF", True, rowb, True)
-dcf(f"R{T0}:R{TEND}", f"$F{T0}=3", "E46C0A", "FFFFFF", True, rowb, True)
+dcf(f"S{T0}:S{TEND}", f"$F{T0}=1", RIB, "FFFFFF", True, rowb, True)
+dcf(f"S{T0}:S{TEND}", f"$F{T0}=2", "4B32B0", "FFFFFF", True, rowb, True)
+dcf(f"S{T0}:S{TEND}", f"$F{T0}=3", "E46C0A", "FFFFFF", True, rowb, True)
 for rk, col in ((1, "FFE699"), (2, "DDEBF7"), (3, "FBE5D6")):
     dcf(TR, f"$F{T0}={rk}", col, "000000", True, rowb, False)
 dcf(TR, f'AND($F{T0}<>"",ISEVEN(ROW()))', "F3F1FD", None, False, rowb)
 dcf(TR, f'$F{T0}<>""', "FFFFFF", None, False, rowb)
-d.merge_cells(f"F{TEND+1}:R{TEND+1}")
+d.merge_cells(f"F{TEND+1}:S{TEND+1}")
 d[f"F{TEND+1}"] = "เรียงตามคะแนนรวม  |  Tie-break: After Accuracy ▸ After Range ▸ After MAE ▸ Aesthetic"
 d[f"F{TEND+1}"].font = font(9, False, "BFBFBF", True); d[f"F{TEND+1}"].alignment = CENTER
 
@@ -607,7 +610,7 @@ for _c in (ch2, ch4):
     dl.numFmt = "0.00"
 ch4.y_axis.number_format = "0"; ch2.y_axis.number_format = "0"
 
-d.merge_cells(f"B{CH0-1}:R{CH0-1}"); d[f"B{CH0-1}"] = "📊 กราฟวิเคราะห์ผล (Charts)"
+d.merge_cells(f"B{CH0-1}:S{CH0-1}"); d[f"B{CH0-1}"] = "📊 กราฟวิเคราะห์ผล (Charts)"
 d[f"B{CH0-1}"].font = font(14, True, "FFD966"); d[f"B{CH0-1}"].alignment = LEFT
 d.add_chart(ch1, f"B{CH0}"); d.add_chart(ch2, f"K{CH0}"); d.add_chart(ch3, f"B{CH0+20}"); d.add_chart(ch4, f"K{CH0+20}")
 d.print_area = f"A1:S{TEND+1}"
@@ -649,7 +652,7 @@ def head(*vals):
 section("1. ขั้นตอนกิจกรรม (Activity Steps)")
 head("#", "Step", "รายละเอียด / What to do", "PDCA")
 steps = [
-    ("กำหนด Target Distance", "แต่ละทีมกำหนดระยะเป้าหมายเอง เช่น 15.0 m → กรอกในคอลัมน์ B (ค่าเริ่มต้นมาจาก Setup)", "PLAN"),
+    ("กำหนด Target Distance", "แต่ละทีมกำหนดระยะเป้าหมายเอง (ไม่จำเป็นต้องเท่ากัน) เช่น 15.0 m → กรอกใน Team Score คอลัมน์ B", "PLAN"),
     ("ออกแบบ Paper Rocket", "ออกแบบรูปทรง ปีก น้ำหนัก และลวดลาย ตามแนวคิดของทีม", "PLAN"),
     ("Test Before 5 ครั้ง", "ยิง/ปล่อยจรวด 5 รอบ ด้วยวิธีเดียวกันทุกครั้ง (มาตรฐานการทดสอบ)", "DO"),
     ("บันทึก Distance", "กรอกระยะจริงใน Before Test 1–5 Distance (ช่องสีเหลือง) ระบบคำนวณ Accuracy ให้อัตโนมัติ", "DO"),
@@ -669,9 +672,9 @@ section("2. วิธีใช้ไฟล์ (How to use this workbook)")
 head("", "Item", "Description", "Where")
 for a, b, cc in [
     ("Number of Teams", "กรอกจำนวนทีม 1–30 ตารางจะเปิดใช้งานเฉพาะจำนวนทีมที่กำหนด แถวที่เกินจะเป็นสีเทาและว่าง และไม่ถูกนำไปคำนวณ", "Team Score!C5"),
-    ("Default Target / Tolerance", "Target เริ่มต้นของทุกทีม และช่วงที่ถือว่า 'เข้าเป้า' (Target ± Tolerance)", "Team Score!C6:C7"),
+    ("Tolerance", "ช่วงที่ถือว่า 'เข้าเป้า' = Target ของทีม ± Tolerance (ใช้ค่าเดียวกันทุกทีม)", "Team Score!C6"),
     ("Team Name", "ระบบสร้าง Team 01, Team 02 … ให้อัตโนมัติ สามารถพิมพ์ชื่อทีมทับได้", "Team Score col A"),
-    ("Target ของแต่ละทีม", "พิมพ์ทับค่าเริ่มต้นได้ (ถ้าลบจนว่าง ช่องจะเป็นสีแดงเตือน → ใส่ค่ากลับ)", "Team Score col B"),
+    ("Target ของแต่ละทีม", "แต่ละทีมกรอก Target ของตัวเอง ถ้ายังว่างช่องจะเป็นสีแดง และทีมนั้นจะยังไม่ถูกคำนวณ/จัดอันดับ (ดู 'Teams missing Target' ใน Live Status)", "Team Score col B"),
     ("ช่องสีเหลือง", "ช่องกรอกข้อมูลด้วยมือ (ตัวเลขสีน้ำเงิน)", "—"),
     ("ช่องสีฟ้า", "ช่องสูตรอัตโนมัติ ถูก Lock ไว้ (Sheet Protection ไม่มีรหัสผ่าน: Review ▸ Unprotect Sheet)", "—"),
     ("เริ่มกิจกรรมใหม่", "ลบเฉพาะข้อมูลในช่องสีเหลือง (Distance, Shape/Color/Pattern, Comment) สูตรจะไม่เสีย", "—"),
