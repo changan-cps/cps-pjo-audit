@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Paper Rocket Kaizen Challenge — Poster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,600;0,700;0,800;1,700;1,800;1,900&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#14306b; --navy2:#1f4aa8; --blue:#2e75d6; --sky:#e8f3ff; --red:#e0262e; --yel:#ffc400; --yel2:#ffe27a;
+    --green:#17a34a; --ink:#1b2340; --muted:#55607a; --orange:#f07a1a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1600px;height:1130px}
+  body{font-family:"Sarabun",sans-serif;color:var(--ink);
+    background:
+      radial-gradient(900px 420px at 18% 8%, #ffffff 0%, rgba(255,255,255,0) 70%),
+      radial-gradient(700px 380px at 85% 95%, #ffffff 0%, rgba(255,255,255,0) 70%),
+      linear-gradient(160deg,#cfe6ff 0%,#e9f4ff 45%,#cde3fb 100%);
+    overflow:hidden;position:relative}
+  .poster{position:absolute;inset:0;padding:16px 18px;display:grid;gap:12px;
+    grid-template-columns:330px 1fr 330px;
+    grid-template-rows:200px 262px 222px 1fr;}
+  .card{background:#fff;border-radius:18px;box-shadow:0 4px 0 rgba(20,48,107,.12),0 10px 24px rgba(20,48,107,.10);
+    border:2px solid #d6e6fb;position:relative;overflow:hidden}
+  .h{font-family:"Kanit";font-weight:700;color:#fff;background:linear-gradient(90deg,var(--navy),var(--navy2));
+    display:inline-flex;align-items:center;gap:8px;padding:5px 16px 5px 12px;border-radius:0 0 16px 0;font-size:20px;line-height:1.2}
+  .h.red{background:linear-gradient(90deg,#b5121b,var(--red))}
+  .h.green{background:linear-gradient(90deg,#0e7a37,#1fae55)}
+  .h .ic{font-size:20px}
+
+  /* ---------- header ---------- */
+  .header{grid-column:1/4;display:grid;grid-template-columns:250px 1fr 470px;gap:12px;align-items:stretch}
+  .brand{position:relative}
+  .brand .logo{position:absolute;top:0;left:0;background:var(--navy);color:#fff;font-family:"Kanit";font-weight:700;
+    letter-spacing:3px;font-size:22px;padding:4px 18px;border-radius:0 0 14px 0;z-index:2}
+  .brand img{position:absolute;left:14px;top:24px;width:176px;height:176px;object-fit:cover;border-radius:50%;
+    border:6px solid #fff;box-shadow:0 6px 18px rgba(20,48,107,.25)}
+  .title{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .tag{font-family:"Kanit";font-weight:800;font-style:italic;font-size:22px;color:var(--navy);background:var(--yel);
+    padding:2px 22px;border-radius:10px;transform:rotate(-3deg);box-shadow:0 3px 0 #d39b00}
+  .t1,.t2{font-family:"Kanit";font-weight:900;font-style:italic;line-height:.95;letter-spacing:-1px}
+  .t1{font-size:64px;color:#fff;-webkit-text-stroke:3px var(--navy);text-shadow:0 5px 0 var(--navy),0 8px 14px rgba(0,0,0,.25);margin-top:6px}
+  .t2{font-size:58px;color:var(--yel);-webkit-text-stroke:3px #9a1018;text-shadow:0 5px 0 #9a1018,0 8px 14px rgba(0,0,0,.25)}
+  .sub{margin-top:8px;font-family:"Kanit";font-weight:700;font-size:21px;color:#fff;
+    background:linear-gradient(90deg,#b5121b,var(--red),#b5121b);padding:4px 22px;border-radius:30px;box-shadow:0 3px 0 #7d0b11}
+  .sub b{color:var(--yel)}
+  .cps ul{list-style:none;padding:8px 14px 0}
+  .cps li{font-family:"Kanit";font-weight:600;font-size:15px;line-height:1.25;margin:3px 0;display:flex;gap:8px;align-items:flex-start}
+  .cps li span.k{color:var(--navy2);white-space:nowrap}
+  .chk{flex:0 0 20px;height:20px;border-radius:50%;background:var(--green);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+
+  /* ---------- left column ---------- */
+  .left{grid-row:2/4;display:flex;flex-direction:column;gap:12px}
+  .equip{height:150px}
+  .equip img{position:absolute;left:10px;right:10px;bottom:4px;height:108px;width:calc(100% - 20px);object-fit:contain}
+  .rules{flex:1}
+  .rules ul{list-style:none;padding:8px 14px}
+  .rules li{font-size:15px;line-height:1.24;margin:3px 0;display:flex;gap:8px;font-weight:600}
+  .rules li .ck{color:var(--red);font-weight:800;font-size:17px;line-height:1.2}
+  .rules li b{color:var(--navy2)}
+  .rules .note{margin:2px 14px 0;font-size:12.5px;color:var(--muted);line-height:1.3}
+
+  /* ---------- hero ---------- */
+  .hero{grid-column:2/3;grid-row:2/3}
+  .hero > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .badge{position:absolute;left:63%;top:55%;white-space:nowrap;transform:translate(-50%,-50%);text-align:center}
+  .badge .top{display:inline-flex;gap:8px;align-items:center;font-family:"Kanit";font-weight:700;font-size:22px;color:#fff;
+    background:linear-gradient(90deg,#b5121b,var(--red));padding:4px 18px;border-radius:24px;box-shadow:0 3px 0 #7d0b11}
+  .badge .big{margin-top:6px;font-family:"Kanit";font-weight:800;font-size:42px;line-height:1;color:#7a0b10;
+    background:linear-gradient(180deg,#fff7cf,var(--yel2));border:4px solid var(--yel);padding:8px 26px;border-radius:22px;
+    box-shadow:0 6px 0 #d39b00,0 10px 22px rgba(0,0,0,.25)}
+  .badge .big small{font-size:22px;color:var(--navy);font-weight:700}
+  .zone{position:absolute;right:22px;top:16px;background:rgba(255,255,255,.95);border:3px solid var(--green);border-radius:16px;
+    padding:6px 12px;font-family:"Kanit";font-weight:700;color:#0e6b31;font-size:16px;line-height:1.2;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+  .zone b{display:block;font-size:26px;color:var(--green)}
+  .measure{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-family:"Kanit";font-weight:700;font-size:17px;
+    background:var(--yel);color:var(--navy);padding:3px 18px;border-radius:20px;box-shadow:0 3px 0 #d39b00;white-space:nowrap}
+
+  /* ---------- rockets ---------- */
+  .rockets{grid-column:3/4;grid-row:2/3;background:linear-gradient(180deg,#1f4aa8,#14306b);border-color:#14306b}
+  .rockets .rh{font-family:"Kanit";font-weight:700;color:#fff;text-align:center;font-size:21px;line-height:1.15;padding:10px 6px 6px}
+  .rockets .rh small{display:block;font-size:15px;color:var(--yel2);font-weight:600}
+  .rockets img{display:block;width:calc(100% - 20px);margin:0 10px;height:180px;object-fit:cover;border-radius:12px}
+
+  /* ---------- PDCA ---------- */
+  .pdca{grid-column:2/4;grid-row:3/4;padding-bottom:6px}
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;padding:8px 14px 0}
+  .step{position:relative}
+  .step:not(:last-child)::after{content:"➜";position:absolute;right:-22px;top:40px;font-size:22px;color:var(--orange);font-weight:900}
+  .step .lab{font-family:"Kanit";font-weight:700;color:#fff;text-align:center;border-radius:10px 10px 0 0;font-size:16px;line-height:1.1;padding:4px 2px}
+  .step .lab small{display:block;font-size:12.5px;font-weight:600;opacity:.9}
+  .p .lab{background:#1f4aa8}.d .lab{background:#2e75d6}.c .lab{background:#0e8f8a}.a .lab{background:#e07b00}.f .lab{background:#b5121b}
+  .step img{display:block;width:100%;height:66px;object-fit:cover;border-radius:0 0 10px 10px}
+  .step ul{padding:6px 0 0 16px;font-size:13.6px;line-height:1.28;font-weight:600}
+  .step li b{color:var(--navy2)}
+
+  /* ---------- bottom row ---------- */
+  .bottom{grid-column:1/4;grid-row:4/5;display:grid;grid-template-columns:450px 400px 1fr;gap:12px}
+  table{border-collapse:collapse;width:100%}
+  .score table{margin-top:6px}
+  .score th{background:var(--yel);color:var(--navy);font-family:"Kanit";font-weight:700;font-size:15px;padding:4px 10px}
+  .score td{border-bottom:1px solid #e3ebf7;padding:3px 10px;font-size:15px;font-weight:600;line-height:1.2}
+  .score td:first-child{font-size:20px;width:34px;text-align:center}
+  .score td small{display:block;color:var(--muted);font-weight:400;font-size:12.5px}
+  .score td.pt{font-family:"Kanit";font-weight:800;font-size:24px;color:var(--navy);text-align:center;width:66px}
+  .score tr.tot td{background:var(--yel);font-family:"Kanit";font-weight:800;font-size:20px;color:var(--navy);border:none}
+  .score tr.tot td.pt{background:var(--red);color:#fff;font-size:26px}
+  .score .nt{font-size:13px;color:#0e6b31;font-weight:600;padding:10px 14px;line-height:1.35}
+
+  .ai .row{display:flex;gap:10px;padding:8px 12px 0}
+  .ai .laptop{flex:0 0 120px;height:84px;border-radius:10px;background:linear-gradient(180deg,#1b2340,#2b3a6e);position:relative;overflow:hidden;border:4px solid #3b4566}
+  .ai .laptop img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:cover;border-radius:6px}
+  .ai .lead{font-size:14.5px;font-weight:600;line-height:1.3}
+  .ai .lead b{color:#0e8f6a}
+  .ai table{margin:8px 12px 0;width:calc(100% - 24px)}
+  .ai td{padding:3px 8px;border-bottom:1px solid #e3ebf7;font-size:15px;font-weight:700;font-family:"Kanit"}
+  .ai td small{display:block;font-family:"Sarabun";font-weight:400;color:var(--muted);font-size:12.5px}
+  .ai td.pt{font-size:26px;color:var(--navy);text-align:center;width:56px;font-weight:800}
+  .ai td.ic{font-size:22px;width:34px;text-align:center}
+  .ai tr.tot td{background:#e8f7ef;color:#0e6b31}
+  .ai .tip{margin:10px 14px;font-size:13px;color:var(--navy2);font-weight:600;line-height:1.35}
+
+  .ex{display:grid;grid-template-columns:1fr 210px;gap:0}
+  .ex .tbl{padding:0 0 0 0}
+  .ex table{margin:8px 12px 0;width:calc(100% - 12px)}
+  .ex th{font-family:"Kanit";font-weight:700;font-size:14px;color:#fff;background:var(--navy2);padding:4px 6px;text-align:center}
+  .ex th.b{background:#8a95ad}.ex th.a{background:var(--green)}
+  .ex td{text-align:center;padding:3px 6px;font-size:14.5px;font-weight:600;border-bottom:1px solid #e3ebf7}
+  .ex td.ok{color:var(--green);font-weight:800}.ex td.no{color:var(--red);font-weight:800}
+  .ex tr.sum td{background:#fff6d6;font-family:"Kanit";font-weight:700;font-size:14px}
+  .ex tr.sum td:first-child{text-align:left}
+  .up{color:var(--green)}
+  .res{background:linear-gradient(180deg,#fff8dc,#ffe9a3);border-left:2px dashed #e5c35a;padding:10px 10px;display:flex;flex-direction:column;gap:5px}
+  .res .r{display:flex;justify-content:space-between;font-size:13.8px;font-weight:600;border-bottom:1px dotted #d9b955;padding-bottom:2px}
+  .res .r b{font-family:"Kanit";color:var(--navy);font-size:15px}
+  .res .tot{margin-top:4px;text-align:center;font-family:"Kanit";font-weight:700;color:#7a0b10;font-size:16px}
+  .res .tot b{display:block;font-size:44px;line-height:1;color:var(--red)}
+  .res .tg{text-align:center;font-family:"Kanit";font-weight:700;font-size:15px;color:var(--navy)}
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <!-- ================= HEADER ================= -->
+  <div class="header">
+    <div class="brand">
+      <div class="logo">CHANGAN</div>
+      <img src="assets/mascot.png" alt="CHANGAN mascot">
+    </div>
+    <div class="title">
+      <div class="tag">กิจกรรมทีม · CPS Lean Training</div>
+      <div class="t1">Paper Rocket</div>
+      <div class="t2">Kaizen Challenge</div>
+      <div class="sub">🎯 ตั้งเป้าเอง → ยิง <b>Before 5 รอบ</b> → ทำ Kaizen → ยิง <b>After 5 รอบ</b></div>
+    </div>
+    <div class="card cps">
+      <div class="h"><span class="ic">⚙️</span>เชื่อมโยง CPS / Lean</div>
+      <ul>
+        <li><span class="chk">✓</span><div><span class="k">PDCA / Kaizen :</span> วัดผล Before → ปรับปรุง → พิสูจน์ด้วย After</div></li>
+        <li><span class="chk">✓</span><div><span class="k">Standard Work :</span> กำหนดวิธีพับ/วิธีปล่อยมาตรฐาน</div></li>
+        <li><span class="chk">✓</span><div><span class="k">Quality :</span> แม่นยำ (Accuracy) + สม่ำเสมอ (Consistency)</div></li>
+        <li><span class="chk">✓</span><div><span class="k">Cost / Waste :</span> ใช้ทรัพยากรคุ้มค่า (กระดาษเท่านั้น)</div></li>
+        <li><span class="chk">✓</span><div><span class="k">Data :</span> Excel คำนวณคะแนนอัตโนมัติ + AI (ChatGPT)</div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ================= LEFT COLUMN ================= -->
+  <div class="left">
+    <div class="card equip">
+      <div class="h"><span class="ic">📋</span>อุปกรณ์ต่อทีม</div>
+      <img src="assets/equipment.png" alt="กระดาษ A4 / ไม่ใช้เทปกาว">
+    </div>
+    <div class="card rules">
+      <div class="h red"><span class="ic">🎯</span>กติกาการแข่งขัน</div>
+      <ul>
+        <li><span class="ck">✔</span><div>แข่งขันแบบทีม</div></li>
+        <li><span class="ck">✔</span><div>แต่ละทีม<b>ตั้ง Target ระยะบินของตัวเอง</b> (เมตร)</div></li>
+        <li><span class="ck">✔</span><div>ทดสอบ <b>Before 5 รอบ</b> บันทึกระยะทุกรอบ</div></li>
+        <li><span class="ck">✔</span><div>วิเคราะห์ <b>Accuracy / Range / SD / MAE</b> หาสาเหตุ</div></li>
+        <li><span class="ck">✔</span><div>ทำ <b>Kaizen</b> ปรับจรวดหรือวิธีปล่อย</div></li>
+        <li><span class="ck">✔</span><div>ทดสอบ <b>After 5 รอบ</b> ด้วยวิธีเดิม</div></li>
+        <li><span class="ck">✔</span><div>ส่งรูปจรวดให้ <b>ChatGPT</b> ให้คะแนนความสวยงาม</div></li>
+        <li><span class="ck">✔</span><div><b>คะแนนรวมสูงสุดชนะ</b> (เต็ม 100)</div></li>
+      </ul>
+      <div class="note">คะแนนเท่ากัน ตัดสินโดย: After Accuracy สูงกว่า ▸ After Range ต่ำกว่า ▸ After MAE ต่ำกว่า ▸ ความสวยงามสูงกว่า</div>
+    </div>
+  </div>
+
+  <!-- ================= HERO ================= -->
+  <div class="card hero">
+    <img src="assets/hero.png" alt="">
+    <div class="zone">โซนเข้าเป้า<b>Target ± 0.5 m</b>นับเป็น "Hit" ✓</div>
+    <div class="badge">
+      <div class="top">🎯 เป้าหมาย = ทีมกำหนดเอง</div>
+      <div class="big">15.0 เมตร <small>(ตัวอย่าง)</small></div>
+    </div>
+    <div class="measure">📏 วัดระยะบินจริง (เมตร) ทุกรอบ → กรอกใน Excel</div>
+  </div>
+
+  <!-- ================= ROCKETS ================= -->
+  <div class="card rockets">
+    <div class="rh">ตัวอย่างจรวด<small>ออกแบบสร้างสรรค์ · ทั้งบินแม่นและสวย</small></div>
+    <img src="assets/rockets.png" alt="ตัวอย่างจรวดกระดาษ">
+  </div>
+
+  <!-- ================= PDCA ================= -->
+  <div class="card pdca">
+    <div class="h"><span class="ic">⚙️</span>ขั้นตอนกิจกรรม (PDCA / Kaizen)</div>
+    <div class="steps">
+      <div class="step p"><div class="lab">P – Plan<small>วางแผน</small></div><img src="assets/pdca_plan.png" alt="">
+        <ul><li>ตั้ง <b>Target</b> ของทีม (เช่น 15.0 m)</li><li>ออกแบบจรวด</li></ul></div>
+      <div class="step d"><div class="lab">D – Do<small>ทดสอบ Before</small></div><img src="assets/pdca_do.png" alt="">
+        <ul><li>ยิง <b>Before 5 รอบ</b></li><li>บันทึกระยะทุกรอบ</li></ul></div>
+      <div class="step c"><div class="lab">C – Check<small>วิเคราะห์</small></div><img src="assets/pdca_check.png" alt="">
+        <ul><li>ดู <b>Accuracy / Range / SD</b></li><li>หาสาเหตุ: รูปทรง น้ำหนัก วิธีปล่อย</li></ul></div>
+      <div class="step a"><div class="lab">A – Act<small>Kaizen</small></div><img src="assets/pdca_act.png" alt="">
+        <ul><li>ปรับปรุงจรวด/วิธีปล่อย</li><li>กำหนด <b>Standard Work</b></li></ul></div>
+      <div class="step f"><div class="lab">ทดสอบ After<small>ยืนยันผล</small></div><img src="assets/pdca_final.png" alt="">
+        <ul><li>ยิง <b>After 5 รอบ</b></li><li>ChatGPT ให้คะแนนความสวย → Excel สรุปอันดับ</li></ul></div>
+    </div>
+  </div>
+
+  <!-- ================= BOTTOM ROW ================= -->
+  <div class="bottom">
+    <div class="card score">
+      <div class="h"><span class="ic">🏆</span>เกณฑ์การให้คะแนน (รวม 100 คะแนน)</div>
+      <table>
+        <tr><th></th><th style="text-align:left">รายการ</th><th>คะแนน</th></tr>
+        <tr><td>🎯</td><td>Final Accuracy — ความแม่นยำ After<small>After Avg Accuracy × 30</small></td><td class="pt">30</td></tr>
+        <tr><td>📏</td><td>Consistency — ความสม่ำเสมอ After<small>After Range ยิ่งแคบ ยิ่งได้มาก</small></td><td class="pt">20</td></tr>
+        <tr><td>📈</td><td>Accuracy Improvement — ปรับปรุงความแม่น<small>Accuracy เพิ่มขึ้นจาก Before → After</small></td><td class="pt">15</td></tr>
+        <tr><td>📉</td><td>Variation Reduction — ลดการแกว่งตัว<small>Range Reduction % (Before → After)</small></td><td class="pt">15</td></tr>
+        <tr><td>🎨</td><td>ความสวยงาม — ประเมินโดย ChatGPT<small>รูปทรง 8 + สีสัน 6 + ลวดลาย 6</small></td><td class="pt">20</td></tr>
+        <tr class="tot"><td></td><td>รวม</td><td class="pt">100</td></tr>
+      </table>
+      <div class="nt">✅ ทุกคะแนนคำนวณอัตโนมัติในไฟล์ Excel · ไม่มีคะแนน Teamwork · แต่ละหัวข้อไม่เกินคะแนนเต็มและไม่ติดลบ</div>
+    </div>
+
+    <div class="card ai">
+      <div class="h green"><span class="ic">🤖</span>ประเมินความสวยงามโดย ChatGPT</div>
+      <div class="row">
+        <div class="laptop"><img src="assets/rockets.png" alt=""></div>
+        <div class="lead">ถ่ายรูปจรวดทุกทีม ส่งให้ ChatGPT ใน <b>แชทเดียวกัน</b> ด้วย <b>Prompt เดียวกัน</b> (อยู่ในชีต Instructions) เพื่อให้มาตรฐานเท่ากันทุกทีม</div>
+      </div>
+      <table>
+        <tr><td class="ic">✈️</td><td>รูปทรง (Shape)<small>สมมาตร พับเรียบร้อย สัดส่วนปีก-ลำตัว</small></td><td class="pt">8</td></tr>
+        <tr><td class="ic">🎨</td><td>สีสัน (Color)<small>เข้ากัน โดดเด่น สมดุล สะอาด</small></td><td class="pt">6</td></tr>
+        <tr><td class="ic">⭐</td><td>ลวดลาย (Pattern)<small>สร้างสรรค์ มีเอกลักษณ์ เข้ากับรูปทรง</small></td><td class="pt">6</td></tr>
+        <tr class="tot"><td class="ic">🏅</td><td>รวมความสวยงาม</td><td class="pt" style="color:#0e6b31">20</td></tr>
+      </table>
+      <div class="tip">💡 ChatGPT ตอบในรูปแบบ Shape = __/8 · Color = __/6 · Pattern = __/6 → กรอกลง Excel พร้อม Paste คำวิจารณ์</div>
+    </div>
+
+    <div class="card ex">
+      <div class="tbl">
+        <div class="h"><span class="ic">📊</span>ตัวอย่างผลลัพธ์ของทีม A (Target 15.0 m)</div>
+        <table>
+          <tr><th>รอบ</th><th class="b" colspan="2">Before (ก่อนปรับ)</th><th class="a" colspan="2">After (หลัง Kaizen)</th></tr>
+          <tr><td>1</td><td>12.6 m</td><td class="no">✗</td><td>14.8 m</td><td class="ok">✓</td></tr>
+          <tr><td>2</td><td>14.0 m</td><td class="no">✗</td><td>15.2 m</td><td class="ok">✓</td></tr>
+          <tr><td>3</td><td>15.9 m</td><td class="no">✗</td><td>14.9 m</td><td class="ok">✓</td></tr>
+          <tr><td>4</td><td>12.9 m</td><td class="no">✗</td><td>15.1 m</td><td class="ok">✓</td></tr>
+          <tr><td>5</td><td>13.6 m</td><td class="no">✗</td><td>15.0 m</td><td class="ok">✓</td></tr>
+          <tr class="sum"><td>Accuracy เฉลี่ย</td><td colspan="2">89.6%</td><td colspan="2" class="up">99.2% ▲</td></tr>
+          <tr class="sum"><td>Range (แกว่ง)</td><td colspan="2">3.3 m</td><td colspan="2" class="up">0.4 m ▼</td></tr>
+          <tr class="sum"><td>Target Hit</td><td colspan="2">0 / 5</td><td colspan="2" class="up">5 / 5</td></tr>
+        </table>
+      </div>
+      <div class="res">
+        <div class="tg">คะแนนทีม A</div>
+        <div class="r"><span>ความแม่นยำ</span><b>29.8</b></div>
+        <div class="r"><span>ความสม่ำเสมอ</span><b>19.5</b></div>
+        <div class="r"><span>ปรับปรุง Accuracy</span><b>13.8</b></div>
+        <div class="r"><span>ลดการแกว่ง</span><b>13.2</b></div>
+        <div class="r"><span>ความสวยงาม</span><b>17.5</b></div>
+        <div class="tot">คะแนนรวม<b>93.8</b>/ 100</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
