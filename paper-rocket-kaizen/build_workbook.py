@@ -21,7 +21,7 @@ NAVY, BLUE, YEL = "1F3864", "2E75B6", "FFC000"
 F_IN = "FFF2CC"; F_CALC = "DDEBF7"
 GREEN, LGREEN, LYEL, RED = "C6EFCE", "E2F0D9", "FFEB9C", "FFC7CE"
 GOLD, SILVER, BRONZE = "FFD966", "D9D9D9", "F4B183"
-FONT = "Arial"
+FONT = "Tahoma"  # Tahoma renders Thai reliably on Windows/Mac
 
 def fill(c): return PatternFill("solid", start_color=c, end_color=c)
 def font(sz=10, b=False, c="000000", i=False): return Font(name=FONT, size=sz, bold=b, color=c, italic=i)
@@ -141,7 +141,7 @@ headers.update({
     "AX": "AI Comment (paste from ChatGPT)",
     "AY": "Accuracy Score\n/30", "AZ": "Consistency Score\n/20", "BA": "Accuracy Improvement Score /15",
     "BB": "Variation Reduction Score /15", "BC": "AI Aesthetic Score\n/20", "BD": "TOTAL SCORE\n/100", "BE": "RANK",
-    "BF": "Active", "BG": "k_Acc", "BH": "k_Range", "BI": "k_MAE", "BJ": "k_Aes", "BK": "k_Sort",
+    "BF": "Active", "BG": "k_Acc", "BH": "k_Range", "BI": "k_MAE", "BJ": "k_Aes", "BK": "k_Sort", "BL": "k_Close",
 })
 groups = [("A", "B", "TEAM", NAVY, "FFFFFF"),
           ("C", "L", "BEFORE IMPROVEMENT — 5 Test Rounds  (PLAN / DO)", BLUE, "FFFFFF"),
@@ -151,7 +151,7 @@ groups = [("A", "B", "TEAM", NAVY, "FFFFFF"),
           ("AO", "AS", "KAIZEN / IMPROVEMENT", YEL, NAVY),
           ("AT", "AX", "AI AESTHETIC — judged by ChatGPT", "8EA9DB", NAVY),
           ("AY", "BE", "SCORING  (Total 100)", NAVY, YEL),
-          ("BF", "BK", "helper (hidden)", "808080", "FFFFFF")]
+          ("BF", "BL", "helper (hidden)", "808080", "FFFFFF")]
 HR = R0 - 1; GR = R0 - 2
 for a, b, t, bg, fc in groups:
     ws.merge_cells(f"{a}{GR}:{b}{GR}"); ws[f"{a}{GR}"] = t
@@ -217,7 +217,7 @@ for c in ("AS", "AT", "AU", "AV", "AW", "AY", "AZ", "BA", "BB", "BC", "BD"): col
 colfmt["AX"] = "@"; colfmt["BE"] = "0"
 
 INPUTS = {"A", "B", "AT", "AU", "AV", "AX"} | set(B_D) | set(A_D)
-LASTCOL = CI("BK")
+LASTCOL = CI("BL")
 
 for r in range(R0, R1 + 1):
     k = r - (R0 - 1)
@@ -254,6 +254,7 @@ for r in range(R0, R1 + 1):
                f'+COUNTIFS({T},BD{r},{Ac},BG{r},{Ra},BH{r},{Ma},"<"&BI{r})'
                f'+COUNTIFS({T},BD{r},{Ac},BG{r},{Ra},BH{r},{Ma},BI{r},{Ae},">"&BJ{r}))')
     F["BK"] = f'=IF(BE{r}="","",BE{r}*100+ROW()-{R0-1})'
+    F["BL"] = f'=IF(OR(AF{r}="",N($B{r})<=0),"",ABS(AF{r}-$B{r}))'
 
     for ci in range(1, LASTCOL + 1):
         col = L(ci); c = ws.cell(r, ci)
@@ -339,7 +340,7 @@ widths = {"A": 18, "B": 10, "AX": 46, "BE": 8, "BD": 11}
 for ci in range(1, LASTCOL + 1):
     col = L(ci)
     ws.column_dimensions[col].width = widths.get(col, 10.5)
-for col in ("BF", "BG", "BH", "BI", "BJ", "BK"):
+for col in ("BF", "BG", "BH", "BI", "BJ", "BK", "BL"):
     ws.column_dimensions[col].hidden = True
 ws.freeze_panes = f"C{R0}"
 ws.auto_filter.ref = f"A{HR}:BE{R1}"
@@ -421,51 +422,132 @@ c.sheet_state = "hidden"
 # =====================================================================
 # DASHBOARD
 # =====================================================================
-d = wsD; d.sheet_view.showGridLines = False; d.sheet_view.zoomScale = 80
-for col in range(1, 26): d.column_dimensions[L(col)].width = 10.5
-d.column_dimensions["A"].width = 2
-d.merge_cells("B1:Y1"); d["B1"] = "📈 Paper Rocket Kaizen Challenge — DASHBOARD"
-d["B1"].font = font(22, True, "FFFFFF"); d["B1"].alignment = LEFT
-d.merge_cells("B2:Y2"); d["B2"] = "Plan → Do → Check → Act   |   CHANGAN · CPS · Lean Kaizen Training   |   Updates automatically from 'Team Score'"
-d["B2"].font = font(12, True, NAVY); d["B2"].alignment = LEFT
-for col in range(1, 26): d.cell(1, col).fill = fill(NAVY); d.cell(2, col).fill = fill(YEL)
-d.row_dimensions[1].height = 40; d.row_dimensions[2].height = 22
+d = wsD; d.sheet_view.showGridLines = False; d.sheet_view.zoomScale = 75
+from openpyxl.styles import GradientFill
+BG, BG2, PUR, RIB = "1B1F5E", "262C7A", "5B3FC4", "E03A3E"
+def grad(a, b, deg=90): return GradientFill(type="linear", degree=deg, stop=(a, b))
+LASTD = 19  # column S
+TROWS = MAXT
+T0 = 15                      # table first data row
+TEND = T0 + TROWS - 1
+CH0 = TEND + 3               # charts start row
+for ci in range(1, LASTD + 1):
+    for r in range(1, CH0 + 40):
+        d.cell(r, ci).fill = fill(BG)
+widths = {"A": 2, "B": 11, "C": 11, "D": 11, "E": 2, "F": 8, "G": 17, "R": 11, "S": 2}
+for ci in range(1, LASTD + 1):
+    d.column_dimensions[L(ci)].width = widths.get(L(ci), 10.5)
+
+# ---- header ----
+d.merge_cells("B1:D1"); d["B1"] = "CHANGAN"; d["B1"].font = font(16, True, "FFFFFF"); d["B1"].alignment = LEFT
+d.merge_cells("G1:N1"); d["G1"] = "สรุปผลการแข่งขัน"
+d["G1"].font = font(16, True, "FFFFFF"); d["G1"].alignment = CENTER
+for ci in range(CI("G"), CI("N") + 1): d.cell(1, ci).fill = grad("C00000", RIB)
+d.merge_cells("F2:R3"); d["F2"] = "🚀 Paper Rocket Kaizen Challenge"
+d["F2"].font = Font(name=FONT, size=36, bold=True, color="FFD966"); d["F2"].alignment = CENTER
+for r in (2, 3):
+    for ci in range(CI("F"), CI("R") + 1): d.cell(r, ci).fill = grad("3A2C9A", BG, 90)
+d.merge_cells("F4:R4"); d["F4"] = "Plan → Do → Check → Act   |   CPS · Lean Kaizen Training"
+d["F4"].font = font(12, True, "FFFFFF", True); d["F4"].alignment = CENTER
+d.row_dimensions[1].height = 26; d.row_dimensions[2].height = 34; d.row_dimensions[3].height = 34
+d.row_dimensions[4].height = 20; d.row_dimensions[5].height = 10
 
 def rng(col): return f"{TS}!${col}${R0}:${col}${R1}"
-def best_team(stat, col):
+def team_of(stat, col):
     return f'=IF(COUNT({rng(col)})=0,"",INDEX({rng("A")},MATCH({stat}({rng(col)}),{rng(col)},0)))'
-kpis = [
-    ("Number of Teams", "=NumTeams", "0", '="Ranked: "&COUNT(' + rng("BE") + ')'),
-    ("Average Before Accuracy", f'=IF(COUNT({rng("N")})=0,"-",AVERAGE({rng("N")}))', "0.00%", '="Before Kaizen"'),
-    ("Average After Accuracy", f'=IF(COUNT({rng("AG")})=0,"-",AVERAGE({rng("AG")}))', "0.00%", '="After Kaizen"'),
-    ("Average Improvement", f'=IF(COUNT({rng("AO")})=0,"-",AVERAGE({rng("AO")}))', '+0.00%;-0.00%;0.00%', '="Accuracy points gained"'),
-    ("🏆 Best Team", '=IF(Scoreboard!B5="","-",Scoreboard!B5)', "@", '=IF(Scoreboard!J5="","",TEXT(Scoreboard!J5,"0.00")&" pts")'),
-    ("Highest Score", f'=IF(COUNT({rng("BD")})=0,"-",MAX({rng("BD")}))', "0.00", best_team("MAX", "BD")),
-    ("Best After Accuracy", f'=IF(COUNT({rng("AG")})=0,"-",MAX({rng("AG")}))', "0.00%", best_team("MAX", "AG")),
-    ("Lowest After Range", f'=IF(COUNT({rng("AJ")})=0,"-",MIN({rng("AJ")}))', '0.00" m"', best_team("MIN", "AJ")),
+
+# ---- podium (Top 3) ----
+SB = lambda c, k: f"Scoreboard!${c}${4+k}"
+podium = [  # (rank, cols, top row, medal, ribbon colour, score gradient, base colour)
+    (2, ("G", "J"), 8, "🥈  อันดับ 2", "2E5AAC", ("FFFFFF", "BFBFBF"), "A6A6A6"),
+    (1, ("K", "N"), 6, "👑🥇  อันดับ 1", RIB, ("FFF2CC", "FFC000"), "BF9000"),
+    (3, ("O", "R"), 8, "🥉  อันดับ 3", "A0522D", ("FBE5D6", "F4B183"), "C55A11"),
 ]
-tile_cols = [(2, 4), (8, 10), (14, 16), (20, 22)]  # B-D... wait wide tiles
-tile_cols = [("B", "G"), ("H", "M"), ("N", "S"), ("T", "Y")]
-for idx, (lab, f, fmt, sub) in enumerate(kpis):
-    a, b = tile_cols[idx % 4]; r = 4 if idx < 4 else 8
-    bg = NAVY if idx in (4, 5) else BLUE
-    for rr, val, fnt, h in ((r, lab, font(11, True, YEL if idx in (4, 5) else "FFFFFF"), 20),
-                            (r + 1, f, font(24, True, "FFFFFF"), 38),
-                            (r + 2, sub, font(10, False, "FFFFFF", True), 18)):
-        d.merge_cells(f"{a}{rr}:{b}{rr}"); cell = d[f"{a}{rr}"]; cell.value = val
-        cell.font = fnt; cell.alignment = CENTER
-        if rr == r + 1: cell.number_format = fmt
-        for ci in range(CI(a), CI(b) + 1): d.cell(rr, ci).fill = fill(bg)
-        d.row_dimensions[rr].height = h
+for rk, (a, b), top, medal, rib, sg, base in podium:
+    def band(r, val, fnt, fl, fmt=None):
+        d.merge_cells(f"{a}{r}:{b}{r}"); c = d[f"{a}{r}"]; c.value = val; c.font = fnt; c.alignment = CENTER
+        if fmt: c.number_format = fmt
+        for ci in range(CI(a), CI(b) + 1): d.cell(r, ci).fill = fl
+    band(top, medal, font(14, True, "FFD966"), fill(BG))
+    band(top + 1, f'=IF({SB("B", rk)}="","—",{SB("B", rk)})', font(16, True, "FFFFFF"), fill(rib))
+    d.merge_cells(f"{a}{top+2}:{b}{12}")
+    c = d[f"{a}{top+2}"]; c.value = f'=IF({SB("J", rk)}="","—",{SB("J", rk)})'
+    c.font = Font(name=FONT, size=44 if rk == 1 else 36, bold=True, color="7B1C1C" if rk == 1 else "1F1F5F")
+    c.alignment = CENTER; c.number_format = "0.0"
+    for r in range(top + 2, 13):
+        for ci in range(CI(a), CI(b) + 1): d.cell(r, ci).fill = grad(sg[0], sg[1])
+    band(13, "", font(), fill(base))
+for r, h in zip(range(6, 14), [26, 24, 26, 28, 34, 34, 34, 10]): d.row_dimensions[r].height = h
+
+# ---- left KPI cards ----
+cards = [
+    ("🎯 เป้าหมายระยะบิน", "=DefTarget", '0.0" เมตร"', '="Tolerance ± "&TEXT(Tolerance,"0.0")&" m"', "C00000"),
+    ("✈ ระยะเฉลี่ยที่ดีที่สุด (หลังปรับปรุง)",
+     f'=IF(COUNT({rng("BL")})=0,"-",INDEX({rng("AF")},MATCH(MIN({rng("BL")}),{rng("BL")},0)))', '0.0" เมตร"',
+     team_of("MIN", "BL"), "C00000"),
+    ("📈 การปรับปรุงสูงสุด", f'=IF(COUNT({rng("AO")})=0,"-",MAX({rng("AO")}))', '+0.0%;-0.0%;0.0%',
+     team_of("MAX", "AO"), "00A651"),
+    ("🎯 ความแม่นยำสูงสุด", f'=IF(COUNT({rng("AG")})=0,"-",MAX({rng("AG")}))', "0.0%", team_of("MAX", "AG"), "C00000"),
+    ("👥 จำนวนทีม", "=NumTeams", '0" ทีม"', '="จัดอันดับแล้ว "&COUNT(' + rng("BE") + ')&" ทีม"', "1F3864"),
+    ("📊 Accuracy เฉลี่ย (ก่อน)", f'=IF(COUNT({rng("N")})=0,"-",AVERAGE({rng("N")}))', "0.0%", '="Before Improvement"', "1F3864"),
+    ("📊 Accuracy เฉลี่ย (หลัง)", f'=IF(COUNT({rng("AG")})=0,"-",AVERAGE({rng("AG")}))', "0.0%", '="After Improvement"', "1F3864"),
+    ("📈 การปรับปรุงเฉลี่ย", f'=IF(COUNT({rng("AO")})=0,"-",AVERAGE({rng("AO")}))', '+0.0%;-0.0%;0.0%',
+     '="Accuracy ที่เพิ่มขึ้นเฉลี่ย"', "00A651"),
+    ("📏 After Range ต่ำสุด", f'=IF(COUNT({rng("AJ")})=0,"-",MIN({rng("AJ")}))', '0.00" m"', team_of("MIN", "AJ"), "1F3864"),
+]
+r = 6
+card_border = Border(left=Side("medium", "8EA9DB"), right=Side("medium", "8EA9DB"))
+for lab, f, fmt, sub, vc in cards:
+    for rr, val, fnt, fl, h in ((r, lab, font(10, True, "FFFFFF"), grad("2E75B6", "4A3FC4", 0), 22),
+                                (r + 1, f, Font(name=FONT, size=22, bold=True, color=vc), fill("FFFFFF"), 34),
+                                (r + 2, sub, font(9, True, "595959", True), fill("FFF9E6"), 18)):
+        d.merge_cells(f"B{rr}:D{rr}"); c = d[f"B{rr}"]; c.value = val; c.font = fnt; c.alignment = CENTER
+        if rr == r + 1: c.number_format = fmt
+        for ci in (2, 3, 4): d.cell(rr, ci).fill = fl
+        if d.row_dimensions[rr].height is None or d.row_dimensions[rr].height < h: d.row_dimensions[rr].height = h
+    r += 4
+
+# ---- ranking table ----
+TH = ["อันดับ", "Team", "ระยะเฉลี่ย\n(ก่อนปรับปรุง)", "ระยะเฉลี่ย\n(หลังปรับปรุง)", "ผลปรับปรุง\n(Accuracy)",
+      "ความแม่นยำ\n/30", "ความสม่ำเสมอ\n/20", "ปรับปรุง Acc.\n/15", "ลดการแกว่ง\n/15",
+      "รูปทรง\n/8", "สีสัน\n/6", "ลวดลาย\n/6", "ผลรวม\n/100"]
+TSRC = [("BE", "0"), ("A", "@"), ("M", "0.0"), ("AF", "0.0"), ("AO", '[Color10]+0.0%;[Red]-0.0%;0.0%'), ("AY", "0.0"),
+        ("AZ", "0.0"), ("BA", "0.0"), ("BB", "0.0"), ("AT", "0.0"), ("AU", "0.0"), ("AV", "0.0"), ("BD", "0.0")]
+for i, h in enumerate(TH):
+    c = d.cell(T0 - 1, CI("F") + i, h); c.font = font(10, True, "FFFFFF"); c.alignment = CENTER
+    c.fill = grad("6A4FD8", "4B32B0"); c.border = Border(left=Side("thin", "8C7AE6"), right=Side("thin", "8C7AE6"))
+d.row_dimensions[T0 - 1].height = 40
+for k in range(1, TROWS + 1):
+    rr = T0 + k - 1
+    for i, (col, fmt) in enumerate(TSRC):
+        c = d.cell(rr, CI("F") + i,
+                   f'=IF(Scoreboard!$K${4+k}="","",INDEX({TS}!${col}${R0}:${col}${R1},Scoreboard!$K${4+k}))')
+        c.number_format = fmt; c.alignment = CENTER
+        c.font = Font(name=FONT, size=13 if i in (0, 12) else 11, bold=i in (0, 1, 4, 12))
+    d.row_dimensions[rr].height = 22
+TR = f"F{T0}:R{TEND}"
+rowb = Border(bottom=Side("thin", "D9D9D9"), left=Side("thin", "E7E6F7"), right=Side("thin", "E7E6F7"))
+def dcf(rng_, formula, bg=None, fc=None, bold=False, border=None, stop=False):
+    d.conditional_formatting.add(rng_, FormulaRule(formula=[formula], fill=fill(bg) if bg else None,
+        font=Font(color=fc, bold=bold) if (fc or bold) else None, border=border, stopIfTrue=stop))
+dcf(f"R{T0}:R{TEND}", f"$F{T0}=1", RIB, "FFFFFF", True, rowb, True)
+dcf(f"R{T0}:R{TEND}", f"$F{T0}=2", "4B32B0", "FFFFFF", True, rowb, True)
+dcf(f"R{T0}:R{TEND}", f"$F{T0}=3", "E46C0A", "FFFFFF", True, rowb, True)
+for rk, col in ((1, "FFE699"), (2, "DDEBF7"), (3, "FBE5D6")):
+    dcf(TR, f"$F{T0}={rk}", col, "000000", True, rowb, False)
+dcf(TR, f'AND($F{T0}<>"",ISEVEN(ROW()))', "F3F1FD", None, False, rowb)
+dcf(TR, f'$F{T0}<>""', "FFFFFF", None, False, rowb)
+d.merge_cells(f"F{TEND+1}:R{TEND+1}")
+d[f"F{TEND+1}"] = "เรียงตามคะแนนรวม  |  Tie-break: After Accuracy ▸ After Range ▸ After MAE ▸ Aesthetic"
+d[f"F{TEND+1}"].font = font(9, False, "BFBFBF", True); d[f"F{TEND+1}"].alignment = CENTER
 
 def finish(ch, title, ytitle, pct=False):
     ch.title = title; ch.roundedCorners = False; ch.style = 10
     ch.y_axis.title = ytitle; ch.x_axis.delete = False; ch.y_axis.delete = False
     ch.legend.position = "b"; ch.legend.overlay = False
-    ch.y_axis.majorGridlines = ch.y_axis.majorGridlines
     if pct: ch.y_axis.number_format = "0%"; ch.y_axis.scaling.min = 0; ch.y_axis.scaling.max = 1
     else: ch.y_axis.scaling.min = 0
-    ch.width, ch.height = 24, 10
+    ch.width, ch.height = 16.5, 9
 
 def dyn_chart(title, series, ytitle, pct=False, colors=None):
     ch = BarChart(); ch.type = "col"; ch.grouping = "clustered"; ch.gapWidth = 60
@@ -504,7 +586,10 @@ for _c in (ch2, ch4):
     dl.numFmt = "0.00"
 ch4.y_axis.number_format = "0"; ch2.y_axis.number_format = "0"
 
-d.add_chart(ch1, "B12"); d.add_chart(ch2, "N12"); d.add_chart(ch3, "B33"); d.add_chart(ch4, "N33")
+d.merge_cells(f"B{CH0-1}:R{CH0-1}"); d[f"B{CH0-1}"] = "📊 กราฟวิเคราะห์ผล (Charts)"
+d[f"B{CH0-1}"].font = font(14, True, "FFD966"); d[f"B{CH0-1}"].alignment = LEFT
+d.add_chart(ch1, f"B{CH0}"); d.add_chart(ch2, f"K{CH0}"); d.add_chart(ch3, f"B{CH0+20}"); d.add_chart(ch4, f"K{CH0+20}")
+d.print_area = f"A1:S{TEND+1}"
 d.protection.sheet = True; d.protection.objects = False
 d.page_setup.orientation = "landscape"; d.sheet_properties.pageSetUpPr.fitToPage = True
 
