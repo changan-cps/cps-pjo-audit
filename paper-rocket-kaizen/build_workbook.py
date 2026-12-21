@@ -428,7 +428,7 @@ BG, BG2, PUR, RIB = "1B1F5E", "262C7A", "5B3FC4", "E03A3E"
 def grad(a, b, deg=90): return GradientFill(type="linear", degree=deg, stop=(a, b))
 LASTD = 19  # column S
 TROWS = MAXT
-T0 = 15                      # table first data row
+T0 = 19                      # table first data row
 TEND = T0 + TROWS - 1
 CH0 = TEND + 3               # charts start row
 for ci in range(1, LASTD + 1):
@@ -440,16 +440,16 @@ for ci in range(1, LASTD + 1):
 
 # ---- header ----
 d.merge_cells("B1:D1"); d["B1"] = "CHANGAN"; d["B1"].font = font(16, True, "FFFFFF"); d["B1"].alignment = LEFT
-d.merge_cells("G1:N1"); d["G1"] = "สรุปผลการแข่งขัน"
-d["G1"].font = font(16, True, "FFFFFF"); d["G1"].alignment = CENTER
-for ci in range(CI("G"), CI("N") + 1): d.cell(1, ci).fill = grad("C00000", RIB)
+d.merge_cells("H1:P1"); d["H1"] = "สรุปผลการแข่งขัน"
+d["H1"].font = font(16, True, "FFFFFF"); d["H1"].alignment = CENTER
+for ci in range(CI("H"), CI("P") + 1): d.cell(1, ci).fill = grad("C00000", RIB)
 d.merge_cells("F2:R3"); d["F2"] = "🚀 Paper Rocket Kaizen Challenge"
-d["F2"].font = Font(name=FONT, size=36, bold=True, color="FFD966"); d["F2"].alignment = CENTER
+d["F2"].font = Font(name=FONT, size=32, bold=True, color="FFD966"); d["F2"].alignment = CENTER
 for r in (2, 3):
     for ci in range(CI("F"), CI("R") + 1): d.cell(r, ci).fill = grad("3A2C9A", BG, 90)
 d.merge_cells("F4:R4"); d["F4"] = "Plan → Do → Check → Act   |   CPS · Lean Kaizen Training"
 d["F4"].font = font(12, True, "FFFFFF", True); d["F4"].alignment = CENTER
-d.row_dimensions[1].height = 26; d.row_dimensions[2].height = 34; d.row_dimensions[3].height = 34
+d.row_dimensions[1].height = 26; d.row_dimensions[2].height = 40; d.row_dimensions[3].height = 40
 d.row_dimensions[4].height = 20; d.row_dimensions[5].height = 10
 
 def rng(col): return f"{TS}!${col}${R0}:${col}${R1}"
@@ -459,9 +459,9 @@ def team_of(stat, col):
 # ---- podium (Top 3) ----
 SB = lambda c, k: f"Scoreboard!${c}${4+k}"
 podium = [  # (rank, cols, top row, medal, ribbon colour, score gradient, base colour)
-    (2, ("G", "J"), 8, "🥈  อันดับ 2", "2E5AAC", ("FFFFFF", "BFBFBF"), "A6A6A6"),
-    (1, ("K", "N"), 6, "👑🥇  อันดับ 1", RIB, ("FFF2CC", "FFC000"), "BF9000"),
-    (3, ("O", "R"), 8, "🥉  อันดับ 3", "A0522D", ("FBE5D6", "F4B183"), "C55A11"),
+    (2, ("G", "J"), 12, "🥈  อันดับ 2", "2E5AAC", ("FFFFFF", "BFBFBF"), "A6A6A6"),
+    (1, ("K", "N"), 10, "👑🥇  อันดับ 1", RIB, ("FFF2CC", "FFC000"), "BF9000"),
+    (3, ("O", "R"), 12, "🥉  อันดับ 3", "A0522D", ("FBE5D6", "F4B183"), "C55A11"),
 ]
 for rk, (a, b), top, medal, rib, sg, base in podium:
     def band(r, val, fnt, fl, fmt=None):
@@ -470,14 +470,35 @@ for rk, (a, b), top, medal, rib, sg, base in podium:
         for ci in range(CI(a), CI(b) + 1): d.cell(r, ci).fill = fl
     band(top, medal, font(14, True, "FFD966"), fill(BG))
     band(top + 1, f'=IF({SB("B", rk)}="","—",{SB("B", rk)})', font(16, True, "FFFFFF"), fill(rib))
-    d.merge_cells(f"{a}{top+2}:{b}{12}")
+    d.merge_cells(f"{a}{top+2}:{b}{16}")
     c = d[f"{a}{top+2}"]; c.value = f'=IF({SB("J", rk)}="","—",{SB("J", rk)})'
     c.font = Font(name=FONT, size=44 if rk == 1 else 36, bold=True, color="7B1C1C" if rk == 1 else "1F1F5F")
     c.alignment = CENTER; c.number_format = "0.0"
-    for r in range(top + 2, 13):
+    for r in range(top + 2, 17):
         for ci in range(CI(a), CI(b) + 1): d.cell(r, ci).fill = grad(sg[0], sg[1])
-    band(13, "", font(), fill(base))
-for r, h in zip(range(6, 14), [26, 24, 26, 28, 34, 34, 34, 10]): d.row_dimensions[r].height = h
+    band(17, "", font(), fill(base))
+for r, h in zip(range(6, 18), [30, 30, 30, 30, 26, 26, 26, 28, 34, 34, 34, 10]): d.row_dimensions[r].height = h
+
+
+# ---- CHANGAN cartoon images (cropped from the organiser's poster design) ----
+import os
+from openpyxl.drawing.image import Image as XLImage
+from openpyxl.drawing.spreadsheet_drawing import OneCellAnchor, AnchorMarker
+from openpyxl.drawing.xdr import XDRPositiveSize2D
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+EMU = 9525
+def colpx(col): return int(d.column_dimensions[col].width * 7 + 5)
+def place(fn, col, row, size, x_off=0, y_off=0):
+    img = XLImage(os.path.join(ASSETS, fn)); img.width = img.height = size
+    img.anchor = OneCellAnchor(_from=AnchorMarker(col=CI(col) - 1, colOff=x_off * EMU, row=row - 1, rowOff=y_off * EMU),
+                               ext=XDRPositiveSize2D(size * EMU, size * EMU))
+    d.add_image(img)
+for rk, (a, b), top, *_ in podium:
+    span = sum(colpx(L(ci)) for ci in range(CI(a), CI(b) + 1))
+    sz = 118 if rk == 1 else 104
+    place(f"avatar_{rk}.png", a, top - 4, sz, (span - sz) // 2, 2)
+place("mascot_left.png", "F", 1, 122, 4, 2)
+place("mascot_right.png", "Q", 1, 122, colpx("Q") + colpx("R") - 126, 2)
 
 # ---- left KPI cards ----
 cards = [
