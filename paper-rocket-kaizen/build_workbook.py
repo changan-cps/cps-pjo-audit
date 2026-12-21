@@ -18,7 +18,9 @@ TS = "'Team Score'"
 
 # ---------- palette ----------
 NAVY, BLUE, YEL = "1F3864", "2E75B6", "FFC000"
-F_IN = "FFF2CC"; F_CALC = "DDEBF7"
+F_IN = "FFE699"; F_CALC = "EAF2FB"; IN_HDR = "ED7D31"
+_med = Side(style="medium", color="BF8F00")
+IN_BOX = Border(left=_med, right=_med, top=Side(style="thin", color="BF8F00"), bottom=Side(style="thin", color="BF8F00"))
 GREEN, LGREEN, LYEL, RED = "C6EFCE", "E2F0D9", "FFEB9C", "FFC7CE"
 GOLD, SILVER, BRONZE = "FFD966", "D9D9D9", "F4B183"
 FONT = "Tahoma"  # Tahoma renders Thai reliably on Windows/Mac
@@ -72,8 +74,8 @@ for r, lab, v, fmt, inp, name in setup:
     ws.merge_cells(f"A{r}:B{r}"); ws[f"A{r}"] = lab
     style(ws[f"A{r}"], "F2F2F2", font(10, True), LEFT); ws[f"B{r}"].border = BOX
     c = ws[f"C{r}"]; c.value = v
-    style(c, F_IN if inp else F_CALC, font(11, True, "0000FF" if inp else "000000"), CENTER, fmt)
-    if inp: c.protection = UNLOCK
+    style(c, F_IN if inp else F_CALC, font(12 if inp else 11, True, "0000FF" if inp else "404040"), CENTER, fmt)
+    if inp: c.protection = UNLOCK; c.border = Border(left=_med, right=_med, top=_med, bottom=_med)
     wb.defined_names[name] = DefinedName(name, attr_text=f"{TS}!$C${r}")
 ws["C7"].comment = Comment("Fixed by activity rule: 5 rounds.", "Kaizen")
 ws["C8"].comment = Comment("Fixed by activity rule: 5 rounds.", "Kaizen")
@@ -109,7 +111,7 @@ ws.conditional_formatting.add("J9", FormulaRule(formula=["$J$9=0"], fill=fill(GR
 ws.merge_cells("M4:U4"); ws["M4"] = "🎨 COLOR LEGEND"; style(ws["M4"], BLUE, font(11, True, "FFFFFF"))
 for c in range(14, 22): ws.cell(4, c).fill = fill(BLUE); ws.cell(4, c).border = BOX
 legend = [
-    (F_IN, "Input (กรอกเอง)", F_CALC, "Formula (สูตรอัตโนมัติ)", None),
+    (F_IN, "✏ Input — กรอกเอง (ขอบทอง)", F_CALC, "Formula (สูตรอัตโนมัติ)", None),
     (GREEN, "Target Hit / ≥95% / Improved", RED, "Worse / <80%", None),
     (LGREEN, "Accuracy 90–94.99%", LYEL, "Accuracy 80–89.99%", None),
     (GOLD, "Rank 1 (Gold)", SILVER, "Rank 2 (Silver)", None),
@@ -155,15 +157,20 @@ groups = [("A", "B", "TEAM", NAVY, "FFFFFF"),
           ("AY", "BE", "SCORING  (Total 100)", NAVY, YEL),
           ("BF", "BL", "helper (hidden)", "808080", "FFFFFF")]
 HR = R0 - 1; GR = R0 - 2
+INPUTS = {"A", "B", "AT", "AU", "AV", "AX"} | set(B_D) | set(A_D)
 for a, b, t, bg, fc in groups:
     ws.merge_cells(f"{a}{GR}:{b}{GR}"); ws[f"{a}{GR}"] = t
     for c in range(CI(a), CI(b) + 1):
         ws.cell(GR, c).fill = fill(bg); ws.cell(GR, c).border = BOX
     ws[f"{a}{GR}"].font = font(11, True, fc); ws[f"{a}{GR}"].alignment = CENTER
     for c in range(CI(a), CI(b) + 1):
-        h = ws.cell(HR, c, headers[L(c)])
-        style(h, bg, font(9, True, fc))
-ws.row_dimensions[GR].height = 24; ws.row_dimensions[HR].height = 52
+        if L(c) in INPUTS:
+            h = ws.cell(HR, c, "✏ กรอก\n" + headers[L(c)])
+            style(h, IN_HDR, font(9, True, "FFFFFF"))
+        else:
+            h = ws.cell(HR, c, headers[L(c)])
+            style(h, bg, font(9, True, fc))
+ws.row_dimensions[GR].height = 24; ws.row_dimensions[HR].height = 64
 
 notes = {
     "D": "Accuracy = MAX(0, 1 − |Actual − Target| / Target)",
@@ -218,7 +225,6 @@ for c in ("AO", "AP", "AQ", "AR"): colfmt[c] = FMT["imp"]
 for c in ("AS", "AT", "AU", "AV", "AW", "AY", "AZ", "BA", "BB", "BC", "BD"): colfmt[c] = "0.0" if c in ("AT", "AU", "AV") else FMT["score"]
 colfmt["AX"] = "@"; colfmt["BE"] = "0"
 
-INPUTS = {"A", "B", "AT", "AU", "AV", "AX"} | set(B_D) | set(A_D)
 LASTCOL = CI("BL")
 
 for r in range(R0, R1 + 1):
@@ -263,9 +269,9 @@ for r in range(R0, R1 + 1):
         is_in = col in INPUTS
         bold = col in ("A", "BD", "BE", "AW", "AG", "N")
         style(c, F_IN if is_in else F_CALC,
-              font(10, bold, "0000FF" if (is_in and col not in ("A", "B")) else "000000"),
+              font(11 if is_in else 10, bold or is_in, "0000FF" if is_in else "404040"),
               LEFT if col in ("A", "AX") else CENTER, colfmt.get(col, "General"))
-        if is_in: c.protection = UNLOCK
+        if is_in: c.protection = UNLOCK; c.border = IN_BOX
     ws.row_dimensions[r].height = 26
 
 # demo / example data
@@ -312,10 +318,10 @@ dv_add(f"AV{R0}:AV{R1}", 0, 6, "Pattern", "Pattern score 0–6 (decimals OK)")
 
 # conditional formatting
 ALL = f"A{R0}:BE{R1}"
-def cf(rng, formula, bg, fc=None, bold=False, stop=False):
+def cf(rng, formula, bg, fc=None, bold=False, stop=False, border=None):
     ws.conditional_formatting.add(rng, FormulaRule(formula=[formula], fill=fill(bg),
-        font=Font(color=fc, bold=bold) if (fc or bold) else None, stopIfTrue=stop))
-cf(ALL, f"$BF{R0}<>1", "F2F2F2", "BFBFBF", stop=True)
+        font=Font(color=fc, bold=bold) if (fc or bold) else None, border=border, stopIfTrue=stop))
+cf(ALL, f"$BF{R0}<>1", "F2F2F2", "BFBFBF", stop=True, border=BOX)
 cf(f"A{R0}:B{R1}", f'AND($BF{R0}=1,OR(A{R0}="",AND(COLUMN(A{R0})=2,N(A{R0})<=0)))', RED, "9C0006", True)
 for d in B_D + A_D:
     cf(f"{d}{R0}:{d}{R1}", f"AND(ISNUMBER({d}{R0}),N($B{R0})>0,ABS({d}{R0}-$B{R0})<=Tolerance+0.000001)", GREEN, "006100", True)
@@ -730,7 +736,7 @@ I[f"B{r}"].font = font(10, False, NAVY, True); I[f"B{r}"].alignment = LEFT; I.ro
 row[0] += 2
 
 section("6. Color Legend")
-for bg, t in [(F_IN, "Yellow — Input (กรอกเอง)"), (F_CALC, "Light Blue — Formula (สูตรอัตโนมัติ)"),
+for bg, t in [(F_IN, "Yellow + ขอบทอง + หัวคอลัมน์สีส้ม '✏ กรอก' — Input (กรอกเอง)"), (F_CALC, "Light Blue — Formula (สูตรอัตโนมัติ)"),
               (GREEN, "Green — Target Hit / Accuracy ≥ 95% / Improvement positive"),
               (LGREEN, "Light Green — Accuracy 90–94.99%"), (LYEL, "Yellow — Accuracy 80–89.99%"),
               (RED, "Red — Accuracy < 80% / Worse / Missing Target"),
